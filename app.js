@@ -38,7 +38,7 @@ const audioRow=s=>`<div class="chips playline">${sound(s,1,'播放','secondary')
 const flame='<svg width="25" height="27" viewBox="0 0 24 28"><path fill="#ff7a27" d="M12 1c.8 7-7 8-6 14-1.9-.9-2.4-2.2-2.6-4.3C-3.3 23 7.8 27 12 27c7 0 15.3-7.3 7.7-18.4 0 2-.4 3.8-1.8 4.7C19 8.1 15.6 3.3 12 1Z"/><path fill="#ffd353" d="M12.5 13C13 17 7 18 7 22a5 5 0 0 0 10 0c0-4-2.8-5-4.5-9"/></svg>'
 const sun='<svg viewBox="0 0 48 48" fill="none" stroke="#f7ab20" stroke-width="3.5" stroke-linecap="round"><path d="M24 3v5M9 9l4 4m-10 11h5m1 15 4-4m11 10v-5m15-1-4-4m10-11h-5M39 9l-4 4"/><circle cx="24" cy="24" r="11.8" fill="#ffc63d" stroke="none"/></svg>'
 function bar(){
- $('nav').innerHTML=['今日學習','課程路線','溫習室','考試專區'].map((v,i)=>btn(icon(['house','map','layers','clipboard-list'][i])+v,`go(${i})`,page===i?'active':'')).join('')
+ $('nav').innerHTML=['今日備考','課程路線','溫習室','考試專區'].map((v,i)=>btn(icon(['house','map','layers','clipboard-list'][i])+v,`go(${i})`,page===i?'active':'')).join('')
  $('.account').innerHTML=btn(flame+streak()+' 天','stats()','streak','連續學習紀錄')+'<span class="line"></span>'+ic('settings','settings()','學習設定','gear',22)+btn('','stats()','avatar','學習紀錄')
  paint()
 }
@@ -48,14 +48,15 @@ function popup(title,body){modal.innerHTML=`<div class="spread"><h2>${title}</h2
 function home(){
  const i=st.current,l=lessons[i],d=new Date(),weekday=(d.getDay()+6)%7,seconds=st.days[day()]?.seconds||0,pct=Math.min(100,Math.floor(seconds/(st.goal*.6))),dd=Math.max(0,Math.round((Date.parse(day())-Date.parse(st.start))/86400000))%daily.length,phrase=daily[dd],completed=done(i).filter(x=>x!=='vocab').length
  homeDay=day()
- show(`<div class="head spread"><div><h1 class="greet" lang="fr">Bonjour ! ${sun}</h1><p>每日學少少，向 NCLC 7 行近一步。</p></div><div class="row date">${icon('calendar-days',18)} ${d.getMonth()+1} 月 ${d.getDate()} 日　星期${'一二三四五六日'[weekday]}</div></div>
- <div class="dashboard"><div><section class="hero"><div>
+ show(`${prep.top()}
+ <div class="spread sectiontitle"><h2>基礎課程</h2><div class="row date">${icon('calendar-days',18)} ${d.getMonth()+1} 月 ${d.getDate()} 日　星期${'一二三四五六日'[weekday]}</div></div>
+ <div class="dashboard"><div><section class="card panel foundation"><div>
  <div class="row eyebrow"><span class="badge">${levels[level(i)]}</span> 第 ${pad(i+1)} 課</div><h2>${l.title}</h2>
  <div class="meta"><span>${icon('clock',17)} 約 ${duration(i)} 分鐘</span><span>${icon('book-open',18)} 6 個詞句</span></div>
  ${btn(icon('play',18)+(finished(i)?'重溫課堂':done(i).length||st.quiz[i]?'繼續學習':'開始學習'),`start(${i})`)}</div></section>
  ${due().length?`<div class="spread callout"><div><b>有 ${due().length} 個詞句要溫習</b><p>先試吓自己講，再睇答案。</p></div>${btn('開始溫習','go(2)')}</div>`:''}
  <button class="coach-entry" onclick="coach.enter()"><span class="voice-icon">${icon('audio-lines',25)}</span><span class="flex"><b>發音糾正</b><small>跟讀法文，逐段聽返自己嘅發音</small></span><span class="go-mic">${icon('mic',18)} 開始跟讀</span></button>
- <div class="spread sectiontitle"><h2>今日練習</h2><small>已完成 ${completed} / 4</small></div><div class="practice">${types.map((t,k)=>skillBtn(i,k)).join('')}</div></div>
+ <div class="spread sectiontitle"><h2>課堂練習</h2><small>已完成 ${completed} / 4</small></div><div class="practice">${types.map((t,k)=>skillBtn(i,k)).join('')}</div></div>
  <aside class="side"><section class="card panel goal"><div class="spread"><h2>每日目標</h2>${ic('pencil','settings()','更改每日目標','edit',17)}</div>
  <div class="goalbody"><div class="ring" style="--v:${pct}%"><b>${pct}%</b></div><div><div><strong>${Math.floor(seconds/60)}</strong><b> / ${st.goal} 分鐘</b></div><p>${pct>=100?'達成今日目標！':seconds>0?'繼續努力，保持節奏！':'準備好開始未？'}</p></div></div>
  <div class="week">${[...'一二三四五六日'].map((w,j)=>{let n=day(j-weekday),ok=st.days[n]?.actions;return `<span title="${n}" class="${j===weekday?'current':''} ${ok?'done':''}">${w}<i>${ok?icon('check',17):n.slice(-2).replace(/^0/,'')}</i></span>`}).join('')}</div></section>
@@ -70,7 +71,7 @@ function toggleFav(id,el){let on=st.fav.includes(id);if(on)st.fav=st.fav.filter(
 function settings(){popup('學習設定',`<h3>每日學習目標</h3><div class="chips">${[10,15,20,30,45,60].map(x=>btn(x+' 分鐘',`st.goal=${x};save();settings();if(!session&&page===0)home()`,x===st.goal?'primary':'light')).join('')}</div>
  <p>只會計算上堂、答題同溫習嘅活躍時間。每日答一題就可以打卡。</p><h3>學習紀錄</h3><p>進度同寫作草稿只會儲喺呢個瀏覽器。換裝置或者清除網站資料之前，記得先匯出備份。錄音唔會儲存。</p><div class="chips">${btn(icon('download',18)+'匯出進度','backup()','secondary')}${btn('匯入備份',`document.getElementById('importer').click()`,'light')}<input hidden type="file" id="importer" accept="application/json" onchange="restore(this.files[0])"></div>${btn('點樣有效學習？','guide()','textbtn')}`)}
 function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({bonjour:1,state:st})],{type:'application/json'}));a.download='bonjour-'+day()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
-async function restore(file){if(!file)return;try{let v=JSON.parse(await file.text()),s=v.state;if(v.bonjour!==1||!Number.isInteger(s.current)||!lessons[s.current]||![10,15,20,30,45,60].includes(s.goal)||![0,1].includes(s.exam)||!/^20\d\d-\d\d-\d\d$/.test(s.start))throw Error()
+async function restore(file){if(!file)return;try{let v=JSON.parse(await file.text()),s=v.state;if(!prep.validate(s)||v.bonjour!==1||!Number.isInteger(s.current)||!lessons[s.current]||![10,15,20,30,45,60].includes(s.goal)||![0,1].includes(s.exam)||!/^20\d\d-\d\d-\d\d$/.test(s.start))throw Error()
  for(let k of ['progress','days','cards','tests','attempts','quiz','drafts'])if(!s[k]||typeof s[k]!=='object'||Array.isArray(s[k]))throw Error()
  if(Object.values(s.cards).some(c=>!Number.isInteger(c.rank)||c.rank<0||c.rank>5||!/^20\d\d-\d\d-\d\d$/.test(c.due))||Object.values(s.quiz).some(q=>!Array.isArray(q.missed)))throw Error()
  if(!Array.isArray(s.fav)||![...s.fav,...Object.keys(s.cards)].every(id=>/^(d\d{1,2}|\d{1,2}-[0-5])$/.test(id)&&getCard(id)))throw Error()
@@ -164,6 +165,7 @@ function examPage(e=st.exam){st.exam=e;save();let exam=exams[e],names=['聽力',
  show(pageTitle('考試專區','以 Express Entry 法語類別為目標，四科都要至少達到 NCLC 7。',btn('移民要求','requirements()','textbtn'))+
  `<div class="card panel stack"><div class="chips">${exams.map((x,k)=>btn(x.name,`examPage(${k})`,k===e?'primary':'light')).join('')}</div><h2>NCLC 7 分數對照</h2><div class="scores">${exam.scores.map((s,i)=>`<div><small>${names[i]}</small><h3>${s}</h3></div>`).join('')}</div>
  <p>${exam.info} <a href="${exam.url}" target="_blank" rel="noopener">官方考試指南</a></p></div>
+ <div class="chips sectiontitle">${btn(icon('library-big')+'題型訓練','prep.hub()','secondary')}${e===0?btn(icon('timer')+'計時套題','prep.mockMenu()','secondary'):''}${btn(icon('target')+'記錄分數','prep.scores()','light')}</div>
  <div class="sectiontitle"><h2>限時分項練習</h2><p>每套有四題，可以逐科做。開題即開始計時，計時完結仍然可以繼續練習。口語同寫作要自己對照範例。</p></div>
  <div class="sets">${exam.tests.map((test,n)=>`<div class="panel card stack"><h3>第 ${n+1} 套</h3>${test.map(([name,sec],k)=>{let status=st.tests[[e,n,k].join(':')];return btn(`<span class="row">${tile(skillNames.indexOf(name))}${name}</span><small>${status?esc(status):timeText(sec)}</small>`,`examTask(${n},${k})`,'test')}).join('')}</div>`).join('')}</div><p class="small sectiontitle">以上係原創短練習，唔係完整模擬試，亦唔能夠推算正式考試分數。</p>`)
 }
@@ -258,3 +260,6 @@ function dictCheck(){
  $('#feedback').innerHTML=`<div class="hint ${ok?'':'peach'}"><b>${ok?'答啱咗！':'對照一下拼法，聽日再試。'}</b><p>${c[0]}　${c[1]} ${sound(c[0])}</p></div>${btn(dIndex===dictIds.length?'查看結果':'下一題','dictNext()')}`;paint();reveal()
 }
 
+
+function openPrepRoute(){if(location.hash==='#exam')prep.hub();if(location.hash==='#timed')prep.mockMenu();if(location.hash==='#plan')prep.plan()}
+openPrepRoute();addEventListener('hashchange',openPrepRoute)
