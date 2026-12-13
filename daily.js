@@ -1,0 +1,23 @@
+window.daily=[
+["Petit à petit, l’oiseau fait son nid.","積少成多，慢慢就會做到。"],
+["On y va !","我哋出發啦！"],
+["Ça marche !","好呀，冇問題！"],
+["À demain !","聽日見！"],
+["Bon courage !","加油呀！"],
+["Je fais de mon mieux.","我盡緊力。"],
+["Bonne journée !","祝你今日過得愉快！"],
+["Un jour à la fois.","一日一步，慢慢嚟。"],
+["Ça me fait plaisir.","我好樂意。"],
+["Je suis d’accord.","我同意。"],
+["Il fait beau aujourd’hui.","今日天氣好好。"],
+["Prenez votre temps.","唔使急，慢慢嚟。"],
+["Tout va bien.","一切順利。"],
+["Avec plaisir !","梗係樂意啦！"],
+["Je peux essayer ?","我可唔可以試吓？"],
+["C’est à toi !","到你喇！"],
+["C’est parti !","開始啦！"],
+["Ne t’inquiète pas.","唔使擔心。"],
+["Bonne chance !","祝你好運！"],
+["J’ai hâte de commencer.","我好想快啲開始。"],
+["Je comprends mieux.","我而家明多咗。"]
+]
